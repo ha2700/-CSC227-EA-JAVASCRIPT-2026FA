@@ -1,6 +1,6 @@
 // exam: exam-dom-fetch
 // title: Exam · DOM, Events & Fetch
-// copied: 12/9/2026, 6:57:25 PM
+// copied: 12/9/2026, 7:23:56 PM
 // Copied from the exam page. Keep these header lines and the ===== markers.
 
 // ===== problem 1: q1 =====
@@ -30,21 +30,16 @@ document.getElementById('green').addEventListener('click', e => {
 // ===== end problem 2 =====
 
 // ===== problem 3: q3 =====
-// Recipe list (25 pts)
+// Recipe list (25 pts) — passed in browser
 function showRecipeItems(items) {
-  let li1 = document.createElement("li");
-  li1.textContent = "2 cups flour";
-  document.getElementById("recipe").append(li1);
-
-  let li2 = document.createElement("li");
-  li2.textContent = "1 cup milk";
-  document.getElementById("recipe").append(li2);
-
-  let li3 = document.createElement("li");
-  li3.textContent = "2 eggs";
-  document.getElementById("recipe").append(li3);
+  for (const ingredient of items) {
+    let amount = ingredient.qty;
+    let food = ingredient.item;
+    let li = document.createElement("li");
+    li.textContent = `${amount} ${food}`;
+    document.getElementById("recipe").append(li);
+  }
 }
-
 showRecipeItems([
   { item: "flour", qty: "2 cups" },
   { item: "milk", qty: "1 cup" },
