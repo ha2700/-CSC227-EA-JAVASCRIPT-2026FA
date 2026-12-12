@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<!--
+CSC 227 Capstone
+Author: Hasan AlFawal
+
+  -Javascript Starts at line 1159
+
+  Requirements:
+    - Data structure (line 1159): the properties and applications are arrays of objects that the code loops over, filters, adds to and removes from.
+    - DOM changes (line 1194): renderProperties() and renderApplications() build the property cards, match counter and applications list from the data with createElement and textContent.
+    - Events (line 1288): the search form, application form and Delete buttons each have a listener that changes the data and updates the page.
+    - localStorage (line 1175): save() and load() store the applications as JSON so they are still there after a reload.
+    - Reset button (line 1332): the Start Over button clears the saved applications and puts both forms and the property list back to the start
+   
+
+  Credits for Outside Resources:
+  In my proposal I promised to have a button that allows a user to search the properties by entering information which would then show the ones that match, with a match count, and a "no properties match" message for the ones that dont.
+   I asked AI to give me links to W3Schools to complete this specific task because I couldn't figure it out with the lessons,labs,and exams that we had taken in the course.
+    It gave me link to an array method called filter(), which goes through an array one item at a time and makes a new array with only the items that pass a check. I used this to create checkPrice().checkPrice says no to any property that doesn't match the bedrooms, type, bathrooms or price the user picked.
+   
+   These is the resouces given to me by Ai  to complete the search (checkPrice) using filter :
+    Example 2 of jsref_filter
+    https://www.w3schools.com/jsref/jsref_filter.asp
+  
+-->
+
+<html lang="en">
+
+    <head>
+        <title>A&H Management: Find a Rental</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="data:image/png;base64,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" type="image/png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Quintessential&display=swap" rel="stylesheet">
+        <meta name="description"
+            content="A&H Management - Full-service property management company in Monticello, NY. Browse rental properties and apply today.">
+        <style>
+/*https://www.w3schools.com/css/css_grid.asp */
+
+/* CSS Reset */
+body,
+header,
+nav,
+main,
+footer,
+img,
+h1,
+ul {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Base Styles */
+body {
+    background-color: #0a0e27;
+    color: #e8e9ed;
+}
+
+/* Style rule for images */
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* Property Search Form */
+#property-search {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 4rem 3rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+#property-search h2 {
+    color: #f4a261;
+    font-size: 2.5em;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+#property-search>p {
+    color: #b8bcc8;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    font-size: 1.2em;
+}
+
+#search-form {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Tenant Portal Login Styles */
+.login-container {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 3rem;
+    border-radius: 12px;
+    max-width: 500px;
+    margin: 3rem auto;
+}
+
+.login-container h2 {
+    color: #f4a261;
+    font-size: 2.5em;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    color: #e8e9ed;
+    font-size: 1.1em;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #2d3561;
+    border-radius: 6px;
+    background-color: #16213e;
+    color: #e8e9ed;
+    font-size: 1em;
+    font-family: "Quintessential", cursive;
+
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="password"]:focus {
+    outline: none;
+    border-color: #f4a261;
+}
+
+#loginForm button[type="submit"] {
+    width: 100%;
+    padding: 1rem;
+    background-color: #f4a261;
+    color: #0a0e27;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: "Quintessential", cursive;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
+}
+
+#loginForm button[type="submit"]:hover {
+    background-color: #e76f51;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
+}
+
+/* Services Page Styles */
+
+/*https://www.w3schools.com/css/css_grid.asp */
+#services-intro {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 3rem;
+    border-radius: 12px;
+
+    margin-bottom: 3rem;
+    text-align: center;
+}
+
+#services-intro h2 {
+    color: #f4a261;
+    font-size: 2.5em;
+    margin-bottom: 1.5rem;
+}
+
+#services-intro p {
+    color: #e8e9ed;
+    font-size: 1.2em;
+    line-height: 1.8;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/*https://www.w3schools.com/css/css_grid.asp */
+.services-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.service-box {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 2.5rem;
+    border-radius: 12px;
+
+}
+
+.service-box h3 {
+    color: #f4a261;
+    font-size: 1.8em;
+    margin-bottom: 1rem;
+}
+
+.service-box p {
+    color: #b8bcc8;
+    font-size: 1.1em;
+    line-height: 1.7;
+}
+
+.service-image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    display: none;
+}
+
+#why-choose {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 3rem;
+    border-radius: 12px;
+
+}
+
+#why-choose h2 {
+    color: #f4a261;
+    font-size: 2.5em;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+#why-choose ul {
+    list-style: none;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+#why-choose li {
+    color: #e8e9ed;
+    font-size: 1.2em;
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+}
+
+/*Style rules for mobile viewport */
+/* Hide tab-desk class */
+.tab-desk {
+    display: none;
+}
+
+/* Style rules for header content */
+header {
+    text-align: center;
+    font-size: 1.5em;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+    padding: 1.5rem 0;
+    color: #f4a261;
+
+}
+
+header h1 {
+    font-family: "Quintessential", cursive;
+    font-weight: 400;
+    letter-spacing: 2px;
+}
+
+/* Style rules for navigation area */
+nav {
+    background-color: #0f1a35;
+
+}
+
+nav ul {
+    list-style-type: none;
+    text-align: center;
+}
+
+nav li {
+    display: block;
+    font-size: 2em;
+    border-top: 1px solid #1a1f3a;
+}
+
+nav li a {
+    display: block;
+    color: #e8e9ed;
+    text-align: center;
+    padding: 0.5em 1em;
+    text-decoration: none;
+
+}
+
+nav li a:hover {
+    background-color: rgba(244, 162, 97, 0.1);
+    color: #f4a261;
+}
+
+/* Mobile Navigation */
+.mobile-nav {
+    display: block;
+}
+
+.mobile-nav a {
+    color: #e8e9ed;
+    text-decoration: none;
+    font-size: 2em;
+    display: block;
+    padding: 0.5em 1em;
+}
+
+.mobile-nav a.menu-icon {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 0;
+    padding: 1em;
+    font-size: 2em;
+}
+
+#menu-links {
+    display: none;
+    background-color: #0f1a35;
+}
+
+#menu-links a {
+    border-top: 1px solid #1a1f3a;
+}
+
+#menu-links a:hover {
+    background-color: rgba(244, 162, 97, 0.1);
+    color: #f4a261;
+}
+
+/* Hero Section */
+#hero {
+    background: linear-gradient(rgba(10, 14, 39, 0.8), rgba(10, 14, 39, 0.8));
+    padding: 1rem 0;
+    text-align: center;
+}
+
+#hero img {
+    margin: 0 auto;
+    border-radius: 8px;
+    max-height: 250px;
+    width: auto;
+}
+
+/* Style rules for main content */
+main {
+    padding: 2%;
+    background-color: #16213e;
+    overflow: auto;
+    font-family: "Quintessential", cursive;
+}
+
+main p {
+    font-size: 1.25em;
+    color: #e8e9ed;
+    line-height: 1.8;
+}
+
+main h3 {
+    color: #f4a261;
+    font-size: 1.8em;
+    margin-bottom: 1rem;
+}
+
+/* Intro Section */
+#intro {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 2.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+#intro p {
+    margin-bottom: 1.5rem;
+}
+
+.action {
+    font-size: 1.25em;
+    color: #f4a261;
+    font-weight: bold;
+    background-color: rgba(244, 162, 97, 0.1);
+    padding: 0.3em 0.6em;
+    border-radius: 5px;
+}
+
+/* Info Section */
+#info {
+    clear: left;
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+
+}
+
+#info h2 {
+    color: #f4a261;
+    font-size: 2em;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+#info ul {
+    margin-left: 10%;
+    color: #e8e9ed;
+}
+
+#info li {
+    margin-bottom: 1rem;
+    font-size: 1.1em;
+    line-height: 1.6;
+}
+
+#info strong {
+    color: #f4a261;
+}
+
+.round {
+    border-radius: 8px;
+}
+
+/* Property Map Section */
+#property-map {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+#property-map h2 {
+    color: #f4a261;
+    font-size: 2em;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+#property-map p {
+    color: #b8bcc8;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+#map-container {
+    height: 600px;
+    width: 100%;
+    border-radius: 8px;
+    border: 3px solid #f4a261;
+
+}
+
+/* Contact Section */
+#contact {
+    text-align: center;
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 3rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+#contact h2 {
+    color: #f4a261;
+    font-size: 2.5em;
+    margin-bottom: 1.5rem;
+}
+
+/* Tenant Screening Form */
+#screening {
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 3rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+#screening h2 {
+    color: #f4a261;
+    font-size: 2em;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+#screening>p {
+    color: #b8bcc8;
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 1.1em;
+}
+
+#screening-form {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+fieldset {
+    border: 2px solid #f4a261;
+    border-radius: 8px;
+    padding: 2rem;
+    background-color: rgba(10, 14, 39, 0.5);
+    margin-bottom: 2rem;
+}
+
+legend {
+    color: #f4a261;
+    font-size: 1.3em;
+    font-weight: bold;
+    padding: 0 1rem;
+}
+
+label {
+    display: block;
+    color: #e8e9ed;
+    font-size: 1.1em;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #2d3561;
+    border-radius: 6px;
+    background-color: #16213e;
+    color: #e8e9ed;
+    font-size: 1em;
+    font-family: "Quintessential", cursive;
+
+}
+
+/*https://www.w3schools.com/css/css_form.asp */
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #f4a261;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/*https://www.w3schools.com/css/css_form.asp */
+input[type="submit"] {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 2rem auto 0;
+    padding: 1rem;
+    background-color: #f4a261;
+    color: #0a0e27;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
+}
+
+/*https://www.w3schools.com/css/css_form.asp */
+input[type="submit"]:hover {
+    background-color: #e76f51;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+
+}
+
+.tel-link {
+    background-color: #f4a261;
+    padding: 2%;
+    margin: 2rem auto;
+    width: 80%;
+    text-align: center;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
+}
+
+.tel-link:hover {
+    background-color: #e76f51;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
+}
+
+.tel-link a {
+    color: #0a0e27;
+    text-decoration: none;
+    font-size: 1.5em;
+    display: block;
+    font-weight: 600;
+}
+
+#contact .email-link {
+    color: #f4a261;
+    text-decoration: none;
+    font-weight: bold;
+
+}
+
+#contact .email-link:hover {
+    color: #e76f51;
+    text-decoration: underline;
+}
+
+/* Style rules for footer content */
+footer {
+    text-align: center;
+    font-size: 0.85em;
+    clear: left;
+    background-color: #0f1a35;
+    padding: 2rem 0;
+    color: #b8bcc8;
+    border-top: 1px solid #1a1f3a;
+}
+
+footer p {
+    margin-bottom: 0.5rem;
+}
+
+footer a {
+    color: #f4a261;
+    text-decoration: none;
+    font-weight: 600;
+
+}
+
+footer a:hover {
+    color: #e76f51;
+    text-decoration: underline;
+}
+
+/* Featured Property Styling for Featured Listings Page */
+
+.featured-property {
+    clear: left;
+    background: linear-gradient(145deg, #1a1f3a, #2d3561);
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.featured-property h2 {
+    color: #f4a261;
+    font-size: 2em;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.featured-property ul {
+    margin-left: 10%;
+    color: #e8e9ed;
+}
+
+.featured-property li {
+    margin-bottom: 1rem;
+    font-size: 1.1em;
+    line-height: 1.6;
+}
+
+/* Job Images for Careers Page */
+.job-image {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    border-radius: 8px;
+    margin: 0 auto 1.5rem auto;
+    display: none;
+}
+
+/* CSS Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+main {
+    animation: fadeIn 0.8s ease-in;
+}
+
+/* Video Styling */
+video {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto 1.5rem auto;
+}
+
+/* Media Query for Tablet Viewport */
+@media screen and (min-width: 550px),
+print {
+
+    /* Tablet Viewport: Show tab-desk class, hide mobile class */
+    .tab-desk {
+        display: block;
+    }
+
+    .mobile {
+        display: none;
+    }
+
+    .mobile-nav {
+        display: none;
+    }
+
+    /* Tablet Viewport: Style rule for header content */
+    span.tab-desk {
+        display: inline;
+    }
+
+    /* Tablet Viewport: Style rules for nav area */
+    nav li {
+        border-top: none;
+        display: inline-block;
+        font-size: 1.5em;
+        border-right: 1px solid #1a1f3a;
+    }
+
+    nav li:last-child {
+        border-right: none;
+    }
+
+    nav li a {
+        padding: 0.25em 0.5em;
+    }
+
+    /* Tablet Viewport: Services Grid */
+    .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Tablet Viewport: Show service images */
+    .service-image {
+        display: block;
+    }
+
+    /* Tablet Viewport: Show Job Images */
+    .job-image {
+        display: block;
+    }
+}
+
+/* Media Query for Desktop Viewport */
+@media screen and (min-width: 769px),
+print {
+
+    /* Desktop Viewport: Style rule for header */
+    header {
+        padding: 2%;
+    }
+
+    /* Desktop Viewport: Style rules for nav area */
+    nav li a {
+        padding: 0.5em 1.5em;
+    }
+
+    nav li a:hover {
+        color: #0a0e27;
+        background-color: #f4a261;
+    }
+
+    /* Desktop Viewport: Style rules for main content */
+    #info ul {
+        margin-left: 5%;
+    }
+
+    /* Desktop Viewport: Services Grid */
+    /*https://www.w3schools.com/css/css_grid.asp */
+    .services-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Media Query for Print */
+@media print {
+    body {
+        background-color: #fff;
+        color: #000;
+    }
+}
+
+#match-count {
+    color: #b8bcc8;
+    text-align: center;
+    margin: 2rem 0 1rem;
+}
+
+#property-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.property-card {
+    background-color: rgba(10, 14, 39, 0.5);
+    border: 2px solid #f4a261;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.property-card h3 {
+    margin-bottom: 0.5rem;
+}
+
+.property-card p {
+    margin: 0;
+}
+
+.property-card .rent {
+    color: #f4a261;
+    font-weight: bold;
+}
+
+#applications {
+    max-width: 900px;
+    margin: 3rem auto 0;
+}
+
+#applications h3 {
+    text-align: center;
+}
+
+#application-list {
+    list-style: none;
+    padding: 0;
+}
+
+#application-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    background-color: rgba(10, 14, 39, 0.5);
+    border: 2px solid #2d3561;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.1em;
+}
+
+.delete-button,
+#reset {
+    background-color: #f4a261;
+    color: #0a0e27;
+    border: none;
+    border-radius: 8px;
+    font-family: "Quintessential", cursive;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.delete-button {
+    padding: 0.5rem 1rem;
+    font-size: 1em;
+}
+
+#reset {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto 2rem;
+    padding: 1rem;
+    font-size: 1.2em;
+}
+
+.delete-button:hover,
+#reset:hover {
+    background-color: #e76f51;
+    transform: translateY(-2px);
+}
+
+#errors {
+    list-style: none;
+    padding: 0;
+    color: #e76f51;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.empty {
+    text-align: center;
+}
+
+@media screen and (min-width: 550px) {
+    #property-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media screen and (min-width: 769px) {
+    #property-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+        </style>
+    </head>
+
+    <body>
+        <header>
+            <h1>A&H Management</h1>
+        </header>
+        <!-- Mobile Nav -->
+        <nav class="mobile-nav">
+            <div id="menu-links">
+                <a href="home.html">Home</a>
+                <a href="properties.html">Properties</a>
+                <a href="services.html">Services</a>
+                <a href="featured-listings.html">Featured Listings</a>
+                <a href="tenant-portal.html">Tenant Portal</a>
+                <a href="landlord-portal.html">Landlord Portal</a>
+                <a href="careers.html">Careers</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <a class="menu-icon" onclick="hamburger()">
+                <div>&#9776;</div>
+            </a>
+        </nav>
+
+        <!-- Desktop/Tablet Nav -->
+        <nav class="tab-desk">
+            <ul>
+                <li><a href="home.html">Home</a></li>
+                <li><a href="properties.html">Properties</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="featured-listings.html">Featured Listings</a></li>
+                <li><a href="tenant-portal.html">Tenant Portal</a></li>
+                <li><a href="landlord-portal.html">Landlord Portal</a></li>
+                <li><a href="careers.html">Careers</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+        <!-- Hero Image -->
+        <div id="hero" class="tab-desk">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAH0Au4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5kooorrOUKKKKACiiigAooooAKKKKACiiigYUUUUCCiiigAooooAKKKKACiiigAooooGFFFFAgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKBhRRRQIKKKKBhRRRQAUUUUAFFFFAgooooAKKKKBhRRRQAUUUUCCiiigAooooAKKKKBhRRRQIKKKKACiiimAUUUUAFFFFABRRRQAUUUUAFFFFABRS0lABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUtACUUtJQAUUUUAFFFFABRRRQAUUUtACUUUtACUUtJQAUUtFACUtFJQAUUUUAFFLSUAFFLRQAlFLRQAlFLSUAFFFFABRRRQAUUtJQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAtFFFACUtFFACUUtFACUtFFABSUtFABRRRQAlLRRQAUUUUAFFFFABRRRQAUlLRQAlFLRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFHegAooooAKKKKACiiigAooooAKKKKAEpaKKACkpaKACiiigAooooAKKKKAEpaKKAEpaSloASilooASloooASilooASilooASloooASloooAWkpaKYCUUtFACUUtFACUUtFACUUtFACUUtFACUtFFABRRRQAUlLRQAlFLRQAlFLRQAlFLRSASloopgJRS0UAFFFFABRRRQAlFLRQAlLRRQAlLRRQAUUUUCCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKBhSUtFABSUtFACUUtFABSUtFACUtFFAgpKWigAooopDEopaKYCUUtFACUUtFACUUtFACUUtFACUUtFIBKKWimAlFLRQAUUtFAhKWiigBKKWigBKKWigApKWigApKWigBKKWigAooooAKSlooASilooASilooASilooASloooASloooAKKKKACiiigApKWigApKWigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAEopaKACiiigAooooAKKKKAEopaKAEopaKAEopaKAEpaKKACiiigBKKWigApKWigBKKWigBKKWigBKKWigBKKWigBKKWigBKKWigBKKKKAFopaKAEopaKAEopaKAEopaKAEopaKAEopaKAEopaKAEopaKAEopaKAEopaKAEopaKAEopaKACiiigBKKWigAooopiCiiigApKWikMKSlooASloooAKKKKYhKKWikAUUUUwCiiigYUlLRQAUUUUAFFFFABRRRQIKMUUUDEpaKKACiiigQlLRRQMKSlooASilopAJRS0UwEopaKQCUUtFACUUtFACUUtFACUUtFACUUtFACUUUUAFFFLQAlFLRQAlFFLQAlFLSUAFFFFABRRRQAtFFFMQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRS0AJRS0lABRRS0AJRS0UAJRS0UCEor0n4S/CTW/iHdrLEpsdDRsTX8i5Bx1WMfxt+g7ntUPxY+FWufDu+LXSG70aR9sGoRr8pz0Vx/A3t0PYmp5lexXK7XPPKKXFFUSJRS0UDEopaKAEooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACilooEJRS0UAJRS0UAJRS0UAJRS0UAJRS0UAJS0UUAFFFFABRRRQAUUUUAFFFFABRRQO9ABRRRQAUUUUAFFLRQAlFLRQAlFLRQAlFLRQAlFLRQAlFLRQAlFLRQAUlLWhoWj6hr2qwabo1nLeX05xHDEMk+59AO5PAo2AzwMnA6nivor4K/s/T6sLfWvHUUltp5w8OmnKyzDsZO6L/ALP3j3x39H+C/wACtP8AB/kav4jEOo+IBhkXG6G1P+yD95v9o9O2Op9trnnVvpE3hTtqyGytLewtIbWygit7aFQkcUShVRR0AA6Cm6jY2up2M9lqFvFc2k6lJYZVDK6nsQasUVibHyL8aP2f7rRPtGs+CI5bzSxl5bDlprcdynd19vvD37fPdfp9XiPxm+BGneLhPq3hoQ6br5yzrjbDdH/aA+6x/vD8QetbQq20kYzp31R8XUVpa9ouo+H9Vn03WrOazvoDh4pVwfYjsQexHBrOroMNhKKWigBKKWigBKKWigBKKWigBKKKKACiiigApKWigApKWigBKKWigBKKWigBKKWigApKWigBKKWigBKKWigBKKWigBKKWigYlFLRQISilooASilooASiiloASilooGLRRRQIKKKKAEopaKAEopaKYCUtFFIBKWiimAUUUUAFFFFAgooooAKKKKBhRS0UCEpB3+tOpidW+tIY6ilopiEooooAKKKWgBKKWigBKKWigBKKWigBKKWigAooooAKKK99+DfwAvvEAg1fxms2n6ScPHZ/dnuB23d0X/x4+3WplJR1ZUYuWx518MPhpr3xC1LytKi8nT42xcX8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AooooAKKKKACiiigAooooAKKKKACiiigAooooAKDRRQAlLRRQAUUUUAJS0UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFLSUUALSUUUAFFFFABRRRQAoNFJSg0ALRSUUALSGiigBKKDRQAUUUUAFFFFABRRRQAUUUUAFFFFAC0dqKKAEooooAKKKKACiiigBc0ZpKKAFzRmkooAXNJmikoAXNLmkooAKWkooAWgUlLQAtFFFAhKSlNJQMKWkooAWkoooAKKKKACiiigAooooAKDSUtABRRSUALRRSUALRRSUALRRRQAUUUUAFJS0lAC0lLRQAlLSUtABRSUUALSUUUAFKKSigBaKKSgBaKKKACiiigAooooAKKKKACiiigAoopKAFooooAKKKSgBaKSloAM0UUlAC0ZoooAKKKKACiijFABRQaKACiiigAzRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUCiigBaKSloAWkoooADSUppKACiikoAWkpaKACkoooAKKKKACilpKAFpKWkoAKKWkoAKKWkoAWiiigAooooAKKKKAEpaKKACiiigBKKKKAFpKWkoAKKKKACloooAKKKKACikooAWiiigAooooAKKKKACikpaAEopaSgAopaSgAopaSgBaKKKACkpaSgBaKSloAKKKKAClpKO9ACmkpT0pKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooASloooASlopKAClopKAFooooAKKKKAClFJRQAHpRRRQAlFFLQAUUlFABRRRQAUUUUAFFFFAC0lLSUALSUtFACUUUUALSUUUALSUtFABRRRQAlLSUtABSUUtACUUtJQAtFFJQAUUUUAFFFFABRRRQAUUUtABRRRQAlFFFAC0UlFABRRRQAtJRRQAtJS0lABS0UlABS0lLQAUUUlABS0lLQAlLSUtAB3ooooAKKKKAA0UUUAJS0UUAJS0UUAFFFFABRRRQAYooooAKKKKACiiigApKWigApKWigAopKWgAooooAKKKKACiiigAooooAKSlpKACiiloASiiigAooooAKKWkoAKKWkoAKKKKACiiigBaSiloAKKKKAEopaKACkoooAWkpaKAEooooAKKKKAFpKKKACilooASiiloASlpKWgBKWkpaACiiigBKKWkoAKKWigBKKKKACilooASiiigAopaKACkpaKAEpaSigApaKSgApaSigBaKKKAEooooAKWkpaACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBKKWkoAKKWkoAKKKWgBKKKKACilpKAFpKWkoAKKKKACiiigAooooAWiikoAKKKKACiiigAooooAKKKKACilpKACiiigAooooAKKKKACiiigAooooAWkopaAEooooAKKKKACiiigAooooAKKKKACilooAKSlooASilpKAClpKKACiiigAopaKACikooAKKWigApKWkoAKWkpaACiiigAooooAKKKKACiiigAooooAO9FFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABR2oooAKKKKAEpaKKACiiigAooooAKKKKAAUlFFAC0lFFACmg0UUAApKKKACloooASloooAKKKKACkoooAWkoooAWiiigBO9LRRQAlFFFAC96KKKACkoooAKKKKACiiigBaSiigAooooAKKKKAFo7UUUgCkoopgKaO1FFAB3ooooASiiigBaKKKACiiigAooooAO9FFFABRRRQAlLRRQB//2Q==" alt="A&H Management hero image">
+
+        </div>
+        <main>
+            <!-- Use the main area to add the main content to the webpage -->
+            <div id="intro">
+                <p>Welcome to A&H Management. We are a full-service property management company, specializing in
+                    residential properties. Our mission is to provide world-class service with each
+                    property we manage.</p>
+                <p>We offer a variety of properties including single-family homes, and apartments. Your first
+                    rental appplication is <span class="action">FREE</span>. Contact us today to get started!</p>
+            </div>
+
+            <div id="property-search">
+                <h2>Find Your Next Home</h2>
+                <p>Tell us what you're looking for and we'll help match you with the perfect place</p>
+                <form id="search-form">
+                    <fieldset>
+                        <legend>Search Preferences</legend>
+
+                        <label for="max-price">Maximum monthly rent:</label>
+                        <input type="number" id="max-price" name="max-price" min="0" step="50" value="3000">
+
+                        <input type="submit" value="Search Properties">
+                    </fieldset>
+                </form>
+
+                <p id="match-count"></p>
+                <div id="property-list"></div>
+            </div>
+
+            <div id="contact">
+                <h2>Contact Us</h2>
+                <p class="tel-link mobile"><a href="tel:9143167779">(914) 316-7779</a></p>
+                <p class="tab-desk">Phone: (914) 316-7779</p>
+                <p>Email: <a href="mailto:info@ahmanagement.com" class="email-link">info@ahmanagement.com</a></p>
+
+            </div>
+
+            <!--Tenant Screening-->
+            <div id="screening">
+                <h2>Rental Application</h2>
+                <p>Complete this application to be considered for one of our rental properties. We'll review and respond
+                    within 24-48 hours.</p>
+                <form id="screening-form">
+                    <fieldset>
+                        <legend>Personal Information</legend>
+
+                        <label for="full-name">Full name:</label>
+                        <input type="text" id="full-name" name="full-name" required>
+
+                        <label for="phone">Contact phone:</label>
+                        <input type="tel" id="phone" name="phone" required>
+
+                        <label for="email">Email address:</label>
+                        <input type="email" id="email" name="email" required>
+
+                        <label for="dob">Date of birth:</label>
+                        <input type="date" id="dob" name="dob" required>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Current Residence</legend>
+
+                        <label for="current-address">Current address:</label>
+                        <input type="text" id="current-address" name="current-address" required>
+
+                        <label for="rent-amount">Current monthly rent:</label>
+                        <input type="text" id="rent-amount" name="rent-amount">
+
+                        <label for="move-in">Move-in date at current residence:</label>
+                        <input type="date" id="move-in" name="move-in">
+
+                        <label for="landlord-name">Current landlord or property manager:</label>
+                        <input type="text" id="landlord-name" name="landlord-name">
+
+                        <label for="landlord-phone">Landlord contact number:</label>
+                        <input type="tel" id="landlord-phone" name="landlord-phone">
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Employment Details</legend>
+
+                        <label for="employer">Current employer:</label>
+                        <input type="text" id="employer" name="employer" required>
+
+                        <label for="job-title">Position/Title:</label>
+                        <input type="text" id="job-title" name="job-title" required>
+
+                        <label for="annual-income">Annual gross income:</label>
+                        <input type="text" id="annual-income" name="annual-income" required>
+
+                        <label for="employment-length">Length of employment:</label>
+                        <input type="text" id="employment-length" name="employment-length">
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Rental Needs</legend>
+
+                        <label for="property-choice">Property you're applying for:</label>
+                        <select id="property-choice" name="property-choice" required>
+                            <option value="">Select</option>
+                        </select>
+
+                        <label for="app-bedrooms">Bedrooms required:</label>
+                        <select id="app-bedrooms" name="app-bedrooms" required>
+                            <option value="">Select</option>
+                            <option value="1">1 bedroom</option>
+                            <option value="2">2 bedrooms</option>
+                            <option value="3">3 bedrooms</option>
+                            <option value="4+">4+ bedrooms</option>
+                        </select>
+
+                        <label for="app-property-type">Preferred property type:</label>
+                        <select id="app-property-type" name="app-property-type" required>
+                            <option value="">Select</option>
+                            <option value="apartment">Apartment</option>
+                            <option value="single-family">House</option>
+                            <option value="condo">Condo</option>
+                            <option value="any">No preference</option>
+                        </select>
+
+                        <label for="move-date">Desired move-in date:</label>
+                        <input type="date" id="move-date" name="move-date" required>
+
+                        <label for="occupants">Total occupants (including yourself):</label>
+                        <input type="number" id="occupants" name="occupants" min="1" required>
+
+                        <label for="pets">Will you have pets?</label>
+                        <select id="pets" name="pets">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+
+                        <label for="pet-details">Pet description (if applicable):</label>
+                        <textarea id="pet-details" name="pet-details" rows="3"></textarea>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Background Questions</legend>
+
+                        <label for="eviction">Have you ever been evicted from a rental property?</label>
+                        <select id="eviction" name="eviction">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+
+                        <label for="bankruptcy">Have you filed for bankruptcy in the past 7 years?</label>
+                        <select id="bankruptcy" name="bankruptcy">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+
+                        <label for="smoking">Do you smoke?</label>
+                        <select id="smoking" name="smoking">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+
+                        <label for="additional-comments">Additional comments or questions:</label>
+                        <textarea id="additional-comments" name="additional-comments" rows="4"></textarea>
+                    </fieldset>
+
+                    <input type="submit" value="Submit Application">
+                    <ul id="errors"></ul>
+                </form>
+
+                <div id="applications">
+                    <h3>Your Applications</h3>
+                    <p id="application-count"></p>
+                    <ul id="application-list"></ul>
+                </div>
+            </div>
+
+            <button id="reset">Start Over</button>
+
+        </main>
+        <footer>
+            <p>&copy; Copyright 2025. All Rights Reserved.</p>
+            <p><a href="mailto:info@ahmanagement.com">info@ahmanagement.com</a></p>
+        </footer>
+
+        <script>
+function hamburger() {
+  const menu = document.getElementById("menu-links");
+  if (menu.style.display === "block") {
+    menu.style.display = "none";
+  } else {
+    menu.style.display = "block";
+  }
+}
+
+const properties = [
+  { id: 1, name: "Property 5", city: "Monticello", type: "apartment", bedrooms: 2, bathrooms: 1, rent: 1800 },
+  { id: 2, name: "Property 4", city: "Monticello", type: "single-family", bedrooms: 3, bathrooms: 2, rent: 2400 },
+  { id: 3, name: "Property 3", city: "Monticello", type: "condo", bedrooms: 2, bathrooms: 2, rent: 2100 },
+  { id: 4, name: "25 Hillside", city: "Monticello", type: "apartment", bedrooms: 1, bathrooms: 1, rent: 1200 },
+  { id: 5, name: "27 Hillside", city: "Monticello", type: "single-family", bedrooms: 4, bathrooms: 2.5, rent: 2800 }
+];
+
+const TYPE_NAMES = {
+  "apartment": "Apartment",
+  "single-family": "Single-Family Home",
+  "condo": "Condo"
+};
+
+const STORAGE_KEY = "ah-rentals:applications";
+
+function save(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function load(key, fallback) {
+  const text = localStorage.getItem(key);
+  if (text === null) {
+    return fallback;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fallback;
+  }
+}
+
+let shownProperties = properties;
+let applications = load(STORAGE_KEY, []);
+
+function renderProperties() {
+  const grid = document.getElementById("property-list");
+  grid.replaceChildren();
+  document.getElementById("match-count").textContent = "Showing " + shownProperties.length + " of " + properties.length + " properties";
+  if (shownProperties.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No properties match your search";
+    grid.append(empty);
+  } else {
+    for (const property of shownProperties) {
+      const card = document.createElement("div");
+      card.className = "property-card";
+      const h3 = document.createElement("h3");
+      h3.textContent = property.name;
+      const details = document.createElement("p");
+      details.textContent = TYPE_NAMES[property.type] + " · " + property.city;
+      const rooms = document.createElement("p");
+      rooms.textContent = property.bedrooms + " bed · " + property.bathrooms + " bath";
+      const price = document.createElement("p");
+      price.className = "rent";
+      price.textContent = "$" + property.rent + "/month";
+      card.append(h3, details, rooms, price);
+      grid.append(card);
+    }
+  }
+}
+
+function renderApplications() {
+  const list = document.getElementById("application-list");
+  list.replaceChildren();
+  for (const application of applications) {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.className = "delete-button";
+    button.textContent = "Delete";
+    button.dataset.id = application.id;
+    li.append(application.name + " · " + application.property + " ", button);
+    list.append(li);
+  }
+  document.getElementById("application-count").textContent = "You have " + applications.length + " application(s).";
+}
+
+function addPropertyChoices() {
+  const choice = document.getElementById("property-choice");
+  for (const property of properties) {
+    const option = document.createElement("option");
+    option.textContent = property.name;
+    choice.append(option);
+  }
+}
+
+function clearSearchForm() {
+  document.getElementById("max-price").value = 3000;
+}
+
+function clearApplicationForm() {
+  document.getElementById("full-name").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("dob").value = "";
+  document.getElementById("current-address").value = "";
+  document.getElementById("rent-amount").value = "";
+  document.getElementById("move-in").value = "";
+  document.getElementById("landlord-name").value = "";
+  document.getElementById("landlord-phone").value = "";
+  document.getElementById("employer").value = "";
+  document.getElementById("job-title").value = "";
+  document.getElementById("annual-income").value = "";
+  document.getElementById("employment-length").value = "";
+  document.getElementById("property-choice").value = "";
+  document.getElementById("app-bedrooms").value = "";
+  document.getElementById("app-property-type").value = "";
+  document.getElementById("move-date").value = "";
+  document.getElementById("occupants").value = "";
+  document.getElementById("pets").value = "no";
+  document.getElementById("pet-details").value = "";
+  document.getElementById("eviction").value = "no";
+  document.getElementById("bankruptcy").value = "no";
+  document.getElementById("smoking").value = "no";
+  document.getElementById("additional-comments").value = "";
+}
+
+function addApplication(name, email, propertyName) {
+  const id = applications.length === 0 ? 1 : Math.max(...applications.map(application => application.id)) + 1;
+  applications.push({ id, name, email, property: propertyName });
+  save(STORAGE_KEY, applications);
+  renderApplications();
+}
+
+function checkPrice(property) {
+  return property.rent <= document.getElementById("max-price").value;
+}
+
+document.getElementById("search-form").addEventListener("submit", e => {
+  e.preventDefault();
+  shownProperties = properties.filter(checkPrice);
+  renderProperties();
+});
+
+document.getElementById("screening-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("full-name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const propertyName = document.getElementById("property-choice").value;
+  const errors = [];
+  if (name === "") {
+    errors.push("name is required");
+  }
+  if (email.indexOf("@") === -1) {
+    errors.push("a valid email is required");
+  }
+  if (propertyName === "") {
+    errors.push("choose a property");
+  }
+  const list = document.getElementById("errors");
+  list.innerHTML = "";
+  for (const message of errors) {
+    const li = document.createElement("li");
+    li.textContent = message;
+    list.append(li);
+  }
+  if (errors.length === 0) {
+    addApplication(name, email, propertyName);
+    clearApplicationForm();
+  }
+});
+
+document.getElementById("application-list").addEventListener("click", e => {
+  const button = e.target.closest(".delete-button");
+  if (button) {
+    const id = Number(button.dataset.id);
+    applications = applications.filter(application => application.id !== id);
+    save(STORAGE_KEY, applications);
+    renderApplications();
+  }
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  applications = load(STORAGE_KEY, []);
+  shownProperties = properties;
+  clearSearchForm();
+  clearApplicationForm();
+  document.getElementById("errors").innerHTML = "";
+  renderProperties();
+  renderApplications();
+});
+
+addPropertyChoices();
+renderProperties();
+renderApplications();
+        </script>
+    </body>
+
+</html>
